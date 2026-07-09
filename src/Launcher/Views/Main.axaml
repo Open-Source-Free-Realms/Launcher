@@ -2,259 +2,323 @@
 <Window x:Class="Launcher.Views.Main"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="using:Launcher.Controls"
-        xmlns:cv="using:Launcher.Converters"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:m="using:Launcher.Models"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:v="using:Launcher.Views"
         xmlns:vm="using:Launcher.ViewModels"
         Title="{StaticResource Text.Title}"
-        Width="800"
-        Height="550"
-        MinWidth="800"
-        MinHeight="550"
-        d:DesignHeight="550"
-        d:DesignWidth="800"
+        Width="1024"
+        Height="576"
+        MinWidth="1024"
+        MinHeight="576"
+        d:DesignWidth="1024"
+        d:DesignHeight="576"
         x:DataType="vm:Main"
         CanResize="False"
         Icon="/App.ico"
         WindowStartupLocation="CenterScreen"
+        Background="#101010"
         mc:Ignorable="d">
 
   <Design.DataContext>
     <vm:Main />
   </Design.DataContext>
 
-  <!-- Background -->
-  <Window.Background>
-    <ImageBrush Source="/Assets/background.png" />
-  </Window.Background>
+  <Window.Resources>
+    <ImageBrush x:Key="LauncherHeroBrush" Source="/Assets/Python2026/sanctuary.jpg" Stretch="UniformToFill" />
+    <ImageBrush x:Key="AltAddBrush" Source="/Assets/AltButtons/Add.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltAddHoverBrush" Source="/Assets/AltButtons/Add_Hover.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltSettingsBrush" Source="/Assets/AltButtons/Settings.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltSettingsHoverBrush" Source="/Assets/AltButtons/Settings_Hover.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltDeleteBrush" Source="/Assets/AltButtons/Delete.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltDeleteHoverBrush" Source="/Assets/AltButtons/Delete_Hover.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltDiscordBrush" Source="/Assets/AltButtons/Discord.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltDiscordHoverBrush" Source="/Assets/AltButtons/Discord_Hover.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltRedditBrush" Source="/Assets/AltButtons/Reddit.png" Stretch="Fill" />
+    <ImageBrush x:Key="AltRedditHoverBrush" Source="/Assets/AltButtons/Reddit_Hover.png" Stretch="Fill" />
+    <LinearGradientBrush x:Key="PlayButtonBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+      <GradientStop Offset="0" Color="#8DE760" />
+      <GradientStop Offset="0.52" Color="#55B83A" />
+      <GradientStop Offset="1" Color="#238D22" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="MainPanelBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Offset="0" Color="#191919" />
+      <GradientStop Offset="1" Color="#0E0E0E" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BottomBarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Offset="0" Color="#303030" />
+      <GradientStop Offset="1" Color="#202020" />
+    </LinearGradientBrush>
+  </Window.Resources>
 
-  <Grid ColumnDefinitions="200,*" RowDefinitions="*">
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource FontDefault}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-button">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-add">
+      <Setter Property="Background" Value="{StaticResource AltAddBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-add /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltAddBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-add:pointerover">
+      <Setter Property="Background" Value="{StaticResource AltAddHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-add:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltAddHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-settings">
+      <Setter Property="Background" Value="{StaticResource AltSettingsBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-settings /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltSettingsBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-settings:pointerover">
+      <Setter Property="Background" Value="{StaticResource AltSettingsHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-settings:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltSettingsHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-delete">
+      <Setter Property="Background" Value="{StaticResource AltDeleteBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-delete /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltDeleteBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-delete:pointerover">
+      <Setter Property="Background" Value="{StaticResource AltDeleteHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-delete:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltDeleteHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-discord">
+      <Setter Property="Background" Value="{StaticResource AltDiscordBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-discord /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltDiscordBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-discord:pointerover">
+      <Setter Property="Background" Value="{StaticResource AltDiscordHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-discord:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltDiscordHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-reddit">
+      <Setter Property="Background" Value="{StaticResource AltRedditBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-reddit /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltRedditBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-reddit:pointerover">
+      <Setter Property="Background" Value="{StaticResource AltRedditHoverBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-icon-reddit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AltRedditHoverBrush}" />
+    </Style>
+    <Style Selector="Button.play-button-large">
+      <Setter Property="Background" Value="{StaticResource PlayButtonBrush}" />
+      <Setter Property="BorderBrush" Value="#3BD431" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.play-button-large:pointerover">
+      <Setter Property="Opacity" Value="0.92" />
+    </Style>
+    <Style Selector="Button.play-button-large:pressed">
+      <Setter Property="Opacity" Value="0.78" />
+    </Style>
+    <Style Selector="ListBox.server-list-new">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.server-list-new ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.server-list-new ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#252525" />
+    </Style>
+    <Style Selector="ListBox.server-list-new ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A2A2A" />
+    </Style>
+  </Window.Styles>
 
-    <!-- Left Panel -->
-    <DockPanel Background="{StaticResource Color.Server}">
+  <Grid Width="1024" Height="576" Background="#101010">
+    <Canvas Width="1024" Height="576">
 
-      <!-- Header -->
-      <TextBlock Margin="17"
-                 HorizontalAlignment="Center"
-                 DockPanel.Dock="Top"
-                 FontFamily="{StaticResource FontDefault}"
-                 FontSize="15"
-                 Text="{StaticResource Text.Servers}" />
+      <!-- Ana launcher gövdesi: üst panel bilinçli olarak kaldırıldı. -->
+      <Border Canvas.Left="0"
+              Canvas.Top="0"
+              Width="1024"
+              Height="576"
+              Background="{StaticResource MainPanelBrush}"
+              BorderBrush="#191919"
+              BorderThickness="0"
+              CornerRadius="0"
+              ClipToBounds="True">
+        <Grid ColumnDefinitions="190,*" RowDefinitions="*,40">
+          <!-- Sol server listesi -->
+          <Grid Grid.Column="0" Grid.RowSpan="2" Background="#151515" RowDefinitions="*,40">
+            <ListBox Grid.Row="0"
+                     Classes="server-list-new"
+                     ItemsSource="{Binding Servers}"
+                     SelectedItem="{Binding ActiveServer, Mode=TwoWay}"
+                     SelectionMode="Toggle">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:Server">
+                  <Grid Height="38" ColumnDefinitions="38,*,19" Background="#151515">
+                    <Canvas Grid.Column="0" Width="38" Height="38">
+                      <Ellipse Canvas.Left="7" Canvas.Top="7" Width="24" Height="24" Fill="#8A8A99" />
+                      <Ellipse Canvas.Left="9" Canvas.Top="11" Width="20" Height="15" Fill="#3DBE33" />
+                      <Ellipse Canvas.Left="12" Canvas.Top="8" Width="8" Height="8" Fill="#61E055" />
+                      <Ellipse Canvas.Left="19" Canvas.Top="8" Width="8" Height="8" Fill="#61E055" />
+                      <Path Canvas.Left="12" Canvas.Top="24" Width="14" Height="7" Data="M 0 7 L 4 1 L 7 5 L 10 1 L 14 7 Z" Fill="#202020" Stretch="Fill" />
+                    </Canvas>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+                      <TextBlock FontFamily="Arial"
+                                 FontSize="14"
+                                 FontWeight="Bold"
+                                 Foreground="#FFFFFF"
+                                 Text="{Binding ProfileTitle}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Margin="0,-2,0,0"
+                                 FontFamily="Arial"
+                                 FontSize="9"
+                                 Foreground="#E8E8E8"
+                                 Text="{Binding ProfileSubtitle}"
+                                 TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Canvas Grid.Column="2" Width="19" Height="38">
+                      <Ellipse Canvas.Left="1" Canvas.Top="7" Width="13" Height="13" Fill="#9E9EA9" />
+                      <Ellipse Canvas.Left="1" Canvas.Top="23" Width="13" Height="13" Fill="{Binding ServerStatusFill}" />
+                    </Canvas>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
 
-      <!-- Buttons -->
-      <StackPanel Margin="0,10,15,10"
-                  HorizontalAlignment="Center"
-                  DockPanel.Dock="Bottom"
-                  Orientation="Horizontal">
-
-        <!-- Settings -->
-        <Button Classes="no_background"
-                Command="{Binding ShowSettingsCommand}"
-                ToolTip.Tip="{StaticResource Text.Settings}">
-          <Path Width="16"
-                Height="16"
-                Data="{StaticResource Icons.Settings}"
-                Stretch="Fill" />
-        </Button>
-
-        <!-- Check for Updates -->
-        <Button Classes="no_background"
-                Command="{Binding CheckForUpdatesCommand}"
-                IsVisible="{Binding $parent[Window].((vm:Main)DataContext).ActiveServer, Converter={x:Static ObjectConverters.IsNull}}"
-                ToolTip.Tip="{StaticResource Text.Main.CheckingForUpdatesToolTip}">
-          <Path Width="16"
-                Height="16"
-                Classes.rotating="{Binding CheckForUpdatesCommand.IsRunning}"
-                Data="{StaticResource Icons.Loading}"
-                Stretch="Fill" />
-        </Button>
-
-        <!-- Add Server -->
-        <Button Classes="flat primary"
-                Command="{Binding ShowAddServerCommand}"
-                FontFamily="{StaticResource FontDefault}">
-          <Button.Background>
-            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-              <GradientStop Offset="0.0" Color="#96B9D9" />
-              <GradientStop Offset="4.0" Color="#202959" />
-              <GradientStop Offset="0.8" Color="#37538C" />
-            </LinearGradientBrush>
-          </Button.Background>
-          <Grid>
-            <TextBlock Margin="2,2,2,2"
-                       FontSize="14"
-                       Foreground="#202959"
-                       RenderTransformOrigin="0.0,0.0"
-                       Text="{StaticResource Text.Main.AddServer}">
-              <TextBlock.RenderTransform>
-                <TranslateTransform X="-2" Y="0" />
-              </TextBlock.RenderTransform>
-            </TextBlock>
-            <TextBlock FontSize="14" Text="{StaticResource Text.Main.AddServer}" />
+            <Border Grid.Row="1" Background="{StaticResource BottomBarBrush}">
+              <StackPanel Margin="7,0,0,0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="sidebar-icon-button sidebar-icon-add" Command="{Binding AddServerCommand}" />
+                <Button Classes="sidebar-icon-button sidebar-icon-settings" Command="{Binding ShowSettingsCommand}" />
+                <Image Width="3" Height="21" Margin="2,0,0,0" Source="/Assets/AltButtons/Spacer.png" Stretch="Fill" />
+                <Button Classes="sidebar-icon-button sidebar-icon-delete" Command="{Binding DeleteServerCommand}" />
+                <Button Classes="sidebar-icon-button sidebar-icon-discord" Command="{Binding OpenDiscordCommand}" />
+                <Button Classes="sidebar-icon-button sidebar-icon-reddit" Command="{Binding OpenRedditCommand}" />
+              </StackPanel>
+            </Border>
           </Grid>
-        </Button>
-      </StackPanel>
 
-      <!-- Server List -->
-      <ListBox Background="Transparent"
-               ItemsSource="{Binding Servers, Mode=TwoWay}"
-               SelectedItem="{Binding ActiveServer, Mode=TwoWay}"
-               SelectionMode="Toggle">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:Server">
-            <TextBlock HorizontalAlignment="Stretch"
-                       VerticalAlignment="Center"
-                       FontFamily="{StaticResource FontDefault}"
-                       FontSize="16"
-                       FontStyle="Oblique"
-                       Text="{Binding Info.Name, Mode=OneWay}"
-                       TextTrimming="CharacterEllipsis"
-                       TextWrapping="NoWrap" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-        <ListBox.Styles>
-          <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-            <Setter Property="Background" Value="#8037538C" />
-          </Style>
-          <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
-            <Setter Property="Cursor" Value="Hand" />
-          </Style>
-        </ListBox.Styles>
-      </ListBox>
-    </DockPanel>
+          <!-- Ana görsel alanı -->
+          <Grid Grid.Column="1" Grid.Row="0" Background="{StaticResource LauncherHeroBrush}" ClipToBounds="True">
+            <Border Background="#42000000" />
+            <Border Background="#1AFFFFFF" Height="1" VerticalAlignment="Top" />
 
-    <!-- Divider -->
-    <Rectangle Grid.Column="0"
-               Width="1"
-               HorizontalAlignment="Right"
-               VerticalAlignment="Stretch"
-               Fill="{StaticResource Color.Border}"
-               Opacity="0.2" />
+            <Image Width="430"
+                   Height="132"
+                   Margin="0,52,0,0"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Top"
+                   Source="/Assets/Python2026/OSFRLogo.png"
+                   Stretch="Uniform">
+              <Image.Effect>
+                <DropShadowEffect BlurRadius="8" Color="#000000" OffsetX="0" OffsetY="4" />
+              </Image.Effect>
+            </Image>
 
-    <!-- Right Panel -->
-    <StackPanel Grid.Column="1"
-                Margin="15,0,0,10"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Bottom">
+            <Border Width="514"
+                    Height="102"
+                    Margin="0,0,0,86"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Background="#E5101010"
+                    BorderBrush="#252525"
+                    BorderThickness="1"
+                    CornerRadius="8">
+              <Grid RowDefinitions="26,*" ColumnDefinitions="*,184">
+                <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#2B2B2B" CornerRadius="8,8,0,0">
+                  <TextBlock Margin="20,0,0,0"
+                             VerticalAlignment="Center"
+                             FontFamily="Arial"
+                             FontSize="13"
+                             Foreground="#FFFFFF">
+                    <Run Text="Welcome back " />
+                    <Run Text="{Binding DisplayName}" />
+                  </TextBlock>
+                </Border>
 
-      <!-- Log Button -->
-      <Button Classes="flat primary"
-              Command="{Binding OpenLogsCommand}"
-              FontFamily="{StaticResource FontDefault}"
-              IsVisible="{Binding $parent[Window].((vm:Main)DataContext).ActiveServer, Converter={x:Static ObjectConverters.IsNull}}">
-        <Button.Background>
-          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-            <GradientStop Offset="0.0" Color="#96B9D9" />
-            <GradientStop Offset="4.0" Color="#202959" />
-            <GradientStop Offset="0.8" Color="#37538C" />
-          </LinearGradientBrush>
-        </Button.Background>
-        <TextBlock Text="{StaticResource Text.Logs}" />
-      </Button>
-
-      <!-- Delete Server Button -->
-      <Button Classes="flat primary"
-              Command="{Binding DeleteServerCommand}"
-              IsVisible="{Binding $parent[Window].((vm:Main)DataContext).ActiveServer, Converter={x:Static ObjectConverters.IsNotNull}}"
-              ToolTip.Tip="{StaticResource Text.Server.DeleteServer.Tooltip}">
-        <Button.Background>
-          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-            <GradientStop Offset="0.0" Color="#96B9D9" />
-            <GradientStop Offset="4.0" Color="#202959" />
-            <GradientStop Offset="0.8" Color="#37538C" />
-          </LinearGradientBrush>
-        </Button.Background>
-        <Path Width="16"
-              Height="16"
-              Data="{StaticResource Icons.Delete}"
-              Stretch="Fill" />
-      </Button>
-    </StackPanel>
-
-    <!-- Message Display -->
-    <TextBlock Grid.Row="0"
-               Grid.Column="1"
-               Margin="25"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Bottom"
-               FontFamily="{StaticResource FontDefault}"
-               FontSize="13"
-               Text="{Binding Message, Mode=OneWay}" />
-
-    <!-- Version Label -->
-    <Label Grid.Row="0"
-           Grid.Column="1"
-           Margin="5"
-           HorizontalAlignment="Center"
-           VerticalAlignment="Bottom"
-           Content="{Binding Version, StringFormat='Version: {0}'}"
-           FontFamily="{StaticResource FontDefault}"
-           FontSize="13"
-           IsVisible="{Binding $parent[Window].((vm:Main)DataContext).ActiveServer, Converter={x:Static ObjectConverters.IsNull}}"
-           Opacity="0.5" />
-
-    <!-- Active Server View -->
-    <v:Server Grid.Row="0"
-              Grid.Column="1"
-              DataContext="{Binding ActiveServer, Mode=TwoWay}"
-              IsVisible="{Binding $parent[Window].((vm:Main)DataContext).ActiveServer, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-    <!-- Popups -->
-    <Grid Grid.Row="0"
-          Grid.ColumnSpan="2"
-          IsVisible="{Binding Popup, Converter={x:Static ObjectConverters.IsNotNull}}">
-
-      <!-- Overlay -->
-      <Border Background="{StaticResource Color.Window}" Opacity="0.5" />
-
-      <!-- Popup Content -->
-      <Grid Width="500"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-        <ContentControl ClipToBounds="False"
-                        Content="{Binding Popup}"
-                        Opacity="0.9">
-          <ContentControl.DataTemplates>
-            <DataTemplate DataType="vm:Popup">
-              <Border Margin="8,0,8,8"
-                      Background="{StaticResource Color.Window}"
-                      BorderBrush="{StaticResource Color.Border}"
-                      BorderThickness="1"
-                      CornerRadius="10">
-                <StackPanel Margin="8" Orientation="Vertical">
-
-                  <!-- Main View -->
-                  <ContentPresenter Margin="0,8"
-                                    Content="{Binding View}"
-                                    IsHitTestVisible="{Binding InProgress, Converter={x:Static BoolConverters.Not}}" />
-
-                  <!-- Progress Indicator -->
-                  <StackPanel IsVisible="{Binding InProgress}" Orientation="Vertical">
-                    <Rectangle Height="1" HorizontalAlignment="Stretch" />
-                    <TextBlock HorizontalAlignment="Center"
-                               FontFamily="{StaticResource FontDefault}"
-                               FontStyle="Italic"
-                               Text="{Binding ProgressDescription, Mode=OneWay}" />
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="22,9,0,0" Spacing="7">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Ellipse Width="19" Height="19" Fill="#FFFFFF" />
+                    <TextBlock VerticalAlignment="Center" FontFamily="Arial" FontSize="17" Foreground="#FFFFFF">
+                      <Run Text="Status: " />
+                      <Run Text="{Binding ActiveServer.Status}" />
+                    </TextBlock>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Ellipse Width="19" Height="19" Fill="#FFFFFF" />
+                    <TextBlock VerticalAlignment="Center" FontFamily="Arial" FontSize="14" Foreground="#FFFFFF">
+                      <Run Text="Players: " />
+                      <Run Text="{Binding ActiveServer.OnlinePlayers}" />
+                    </TextBlock>
                   </StackPanel>
                 </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ContentControl.DataTemplates>
-        </ContentControl>
-      </Grid>
-    </Grid>
 
-    <!-- Notifications -->
-    <Grid Grid.Row="0"
-          Grid.ColumnSpan="2"
-          Width="400"
-          Margin="0,10,0,0"
-          HorizontalAlignment="Center"
-          VerticalAlignment="Top">
-      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Button Grid.Row="1"
+                        Grid.Column="1"
+                        Width="164"
+                        Height="52"
+                        Margin="0,10,12,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Classes="play-button-large"
+                        Command="{Binding ActiveServer.PlayCommand}"
+                        IsEnabled="{Binding ActiveServer, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             FontFamily="Arial"
+                             FontSize="22"
+                             FontWeight="Bold"
+                             Foreground="#FFFFFF"
+                             Text="{Binding PlayButtonText}">
+                    <TextBlock.Effect>
+                      <DropShadowEffect BlurRadius="2" Color="#000000" OffsetX="1" OffsetY="1" />
+                    </TextBlock.Effect>
+                  </TextBlock>
+                </Button>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <Border Grid.Column="1" Grid.Row="1" Background="{StaticResource BottomBarBrush}" />
+        </Grid>
+      </Border>
+
+      <!-- Notifications -->
+      <Grid Canvas.Left="337"
+            Canvas.Top="30"
+            Width="350"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Top">
         <ItemsControl ItemsSource="{Binding Notifications}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -263,64 +327,55 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="m:Notification">
-              <Grid Margin="0,15,0,0">
-                <Border Background="{StaticResource Color.Window}"
-                        BorderBrush="{StaticResource Color.Border}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Opacity="0.9" />
-                <Grid Margin="10" RowDefinitions="20,Auto,15">
-
-                  <!-- Error Notification -->
-                  <StackPanel Grid.Row="0"
-                              HorizontalAlignment="Center"
-                              IsVisible="{Binding IsError}"
-                              Orientation="Horizontal">
-
-                    <Image HorizontalAlignment="Left"
-                           Source="/Assets/fr_asset2.png"
-                           Stretch="None" />
-
-                    <TextBlock Margin="5,0,0,0"
-                               FontFamily="{StaticResource FontDefault}"
-                               FontSize="15"
-                               Text="{StaticResource Text.Main.Error}" />
-                  </StackPanel>
-
-                  <!-- Info Notification -->
-                  <StackPanel Grid.Row="0"
-                              HorizontalAlignment="Center"
-                              IsVisible="{Binding IsError, Converter={x:Static BoolConverters.Not}}"
-                              Orientation="Horizontal">
-
-                    <Image HorizontalAlignment="Left"
-                           Source="/Assets/fr_asset2.png"
-                           Stretch="None" />
-
-                    <TextBlock Margin="5,0,0,0"
-                               FontFamily="{StaticResource FontDefault}"
-                               FontSize="15"
-                               Text="{StaticResource Text.Main.Info}" />
-                  </StackPanel>
-
-                  <!-- Message Text -->
-                  <TextBox Grid.Row="1"
-                           MaxHeight="200"
-                           Margin="8"
-                           Padding="3"
-                           VerticalContentAlignment="Top"
-                           Classes="no_background no_border"
-                           FontSize="13"
-                           IsReadOnly="True"
-                           ScrollViewer.VerticalScrollBarVisibility="Auto"
-                           Text="{Binding Message, Mode=OneWay}"
+              <Border Margin="0,0,0,6"
+                      Background="#E0252525"
+                      BorderBrush="#3C3C3C"
+                      BorderThickness="1"
+                      CornerRadius="6"
+                      Opacity="0.95">
+                <TextBlock Margin="10,6"
+                           FontSize="11"
+                           Foreground="#D7E0EA"
+                           Text="{Binding Message}"
                            TextWrapping="Wrap" />
-                </Grid>
-              </Grid>
+              </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </ScrollViewer>
-    </Grid>
+      </Grid>
+
+      <!-- Popup overlay -->
+      <Grid Canvas.Left="0"
+            Canvas.Top="0"
+            Width="1024"
+            Height="576"
+            IsVisible="{Binding Popup, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Border Background="Black" Opacity="0.58" CornerRadius="0" />
+        <Grid Width="500" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <ContentControl Content="{Binding Popup}" Opacity="0.96">
+            <ContentControl.DataTemplates>
+              <DataTemplate DataType="vm:Popup">
+                <Border Background="#2A2A2A"
+                        BorderBrush="#3C3C3C"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                  <StackPanel Margin="12" Orientation="Vertical">
+                    <ContentPresenter Margin="0,4"
+                                      Content="{Binding View}"
+                                      IsHitTestVisible="{Binding InProgress, Converter={x:Static BoolConverters.Not}}" />
+                    <StackPanel IsVisible="{Binding InProgress}" Orientation="Vertical">
+                      <TextBlock HorizontalAlignment="Center"
+                                 FontSize="11"
+                                 Foreground="#D7E0EA"
+                                 Text="{Binding ProgressDescription}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ContentControl.DataTemplates>
+          </ContentControl>
+        </Grid>
+      </Grid>
+    </Canvas>
   </Grid>
 </Window>

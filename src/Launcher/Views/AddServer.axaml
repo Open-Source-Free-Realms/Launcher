@@ -6,78 +6,122 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:v="using:Launcher.Views"
              xmlns:vm="using:Launcher.ViewModels"
-             d:DesignHeight="100"
              d:DesignWidth="500"
+             d:DesignHeight="300"
              x:DataType="vm:AddServer"
              mc:Ignorable="d">
 
-  <Grid RowDefinitions="Auto,Auto,Auto">
+  <UserControl.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="FontFamily" Value="Arial" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="TextBox.add-server-input">
+      <Setter Property="Background" Value="#111111" />
+      <Setter Property="BorderBrush" Value="#3A3A3A" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontFamily" Value="Arial" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.add-server-input:focus">
+      <Setter Property="BorderBrush" Value="#58C33E" />
+    </Style>
+    <Style Selector="Button.add-server-button">
+      <Setter Property="Height" Value="38" />
+      <Setter Property="MinWidth" Value="126" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="18,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontFamily" Value="Arial" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.add-server-primary">
+      <Setter Property="Background" Value="#4DA83A" />
+      <Setter Property="BorderBrush" Value="#75D45B" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.add-server-secondary">
+      <Setter Property="Background" Value="#242424" />
+      <Setter Property="BorderBrush" Value="#3F3F3F" />
+      <Setter Property="Foreground" Value="#D8D8D8" />
+    </Style>
+    <Style Selector="Button.add-server-button:pointerover">
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="Button.add-server-button:pressed">
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+  </UserControl.Styles>
 
-    <!-- Header -->
-    <Grid Grid.Row="0"
-          HorizontalAlignment="Center"
-          VerticalAlignment="Center">
-      <TextBlock FontFamily="{StaticResource FontDefault}"
-                 FontSize="18"
-                 Text="{StaticResource Text.Add_Server.ServerUrl}" />
+  <Border Width="500"
+          Background="#181818"
+          BorderBrush="#2F2F2F"
+          BorderThickness="1"
+          CornerRadius="4">
+    <Grid RowDefinitions="70,*,58">
+      <Border Grid.Row="0" Background="#151515" BorderBrush="#080808" BorderThickness="0,0,0,1" CornerRadius="4,4,0,0">
+        <Grid ColumnDefinitions="54,*" Margin="18,0">
+          <Canvas Grid.Column="0" Width="38" Height="38" HorizontalAlignment="Left" VerticalAlignment="Center">
+            <Ellipse Width="38" Height="38" Fill="#242424" />
+            <Ellipse Canvas.Left="8" Canvas.Top="8" Width="22" Height="22" Fill="#4DA83A" />
+            <Rectangle Canvas.Left="17" Canvas.Top="11" Width="4" Height="16" Fill="#FFFFFF" />
+            <Rectangle Canvas.Left="11" Canvas.Top="17" Width="16" Height="4" Fill="#FFFFFF" />
+          </Canvas>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock FontSize="22" FontWeight="Bold" Text="Add Server" />
+            <TextBlock FontSize="11" Foreground="#8F8F8F" Text="Connect the launcher to a Free Realms server manifest." />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <StackPanel Grid.Row="1" Margin="24,20,24,18" Spacing="14">
+        <Border Background="#202020" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
+          <StackPanel Margin="18" Spacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock FontSize="15" FontWeight="Bold" Text="Server URL" />
+              <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Enter the base HTTP/HTTPS URL. The launcher will read the server manifest from this address." TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBox Classes="add-server-input"
+                     v:AutoFocusBehaviour.IsEnabled="True"
+                     PlaceholderText="https://example.com"
+                     Text="{Binding ServerUrl, Mode=TwoWay}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="#141414" BorderBrush="#252525" BorderThickness="1" CornerRadius="4">
+          <Grid Margin="14,10" ColumnDefinitions="22,*">
+            <Ellipse Grid.Column="0" Width="14" Height="14" Fill="#8DE760" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <TextBlock Grid.Column="1"
+                       FontSize="11"
+                       Foreground="#9D9D9D"
+                       Text="Only real launcher server manifests can be added. Invalid URLs or missing manifest data will be rejected."
+                       TextWrapping="Wrap" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <Border Grid.Row="2" Background="#151515" BorderBrush="#080808" BorderThickness="0,1,0,0" CornerRadius="0,0,4,4">
+        <StackPanel Margin="0,0,18,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="10">
+          <Button Classes="add-server-button add-server-secondary"
+                  Command="{Binding CancelCommand}"
+                  Content="{StaticResource Text.Cancel}" />
+          <Button Classes="add-server-button add-server-primary"
+                  Command="{Binding ConfirmCommand}"
+                  Content="{StaticResource Text.Add}"
+                  HotKey="Enter" />
+        </StackPanel>
+      </Border>
     </Grid>
-
-    <!-- Input -->
-    <Grid Grid.Row="1"
-          HorizontalAlignment="Center"
-          VerticalAlignment="Center">
-
-      <Image Source="/Assets/fr_asset4.png" Stretch="None" />
-
-      <TextBox Width="254"
-               Height="22"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"
-               v:AutoFocusBehaviour.IsEnabled="True"
-               CaretBrush="Black"
-               FontSize="13"
-               FontWeight="SemiBold"
-               Foreground="Black"
-               Text="{Binding ServerUrl, Mode=TwoWay}" />
-    </Grid>
-
-    <!-- Buttons -->
-    <Grid Grid.Row="2"
-          Margin="0,10,0,0"
-          HorizontalAlignment="Center"
-          VerticalAlignment="Center"
-          ColumnDefinitions="Auto,Auto">
-
-      <Button Grid.Column="0"
-              Margin="5,0"
-              Classes="flat primary"
-              Command="{Binding ConfirmCommand}"
-              Content="{StaticResource Text.Add}"
-              FontFamily="{StaticResource FontDefault}"
-              HotKey="Enter">
-        <Button.Background>
-          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-            <GradientStop Offset="0.0" Color="#96B9D9" />
-            <GradientStop Offset="4.0" Color="#202959" />
-            <GradientStop Offset="0.8" Color="#37538C" />
-          </LinearGradientBrush>
-        </Button.Background>
-      </Button>
-
-      <Button Grid.Column="1"
-              Margin="5,0"
-              Classes="flat primary"
-              Command="{Binding CancelCommand}"
-              Content="{StaticResource Text.Cancel}"
-              FontFamily="{StaticResource FontDefault}">
-        <Button.Background>
-          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-            <GradientStop Offset="0.0" Color="#96B9D9" />
-            <GradientStop Offset="4.0" Color="#202959" />
-            <GradientStop Offset="0.8" Color="#37538C" />
-          </LinearGradientBrush>
-        </Button.Background>
-      </Button>
-    </Grid>
-  </Grid>
+  </Border>
 </UserControl>

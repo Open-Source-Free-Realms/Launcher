@@ -6,6 +6,6 @@ public enum ManifestResult
     HttpError,
     InvalidFormat,
     InvalidVersion,
-    UnsupportedVersion,
+    Outdated,
     DeserializeError
 }

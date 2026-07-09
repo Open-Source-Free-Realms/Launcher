@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<UserControl x:Class="Launcher.Views.Confirm"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Launcher.ViewModels"
+             d:DesignHeight="120"
+             d:DesignWidth="500"
+             x:DataType="vm:Confirm"
+             mc:Ignorable="d">
+
+  <Grid RowDefinitions="Auto,Auto,Auto">
+
+    <!-- Header -->
+    <TextBlock Grid.Row="0"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               FontFamily="{StaticResource FontDefault}"
+               FontSize="18"
+               Text="{Binding Title}" />
+
+    <!-- Message -->
+    <TextBlock Grid.Row="1"
+               Margin="5,10"
+               HorizontalAlignment="Center"
+               FontFamily="{StaticResource FontDefault}"
+               FontSize="15"
+               TextAlignment="Center"
+               TextWrapping="Wrap"
+               Text="{Binding Message}" />
+
+    <!-- Buttons -->
+    <Grid Grid.Row="2"
+          Margin="0,10,0,0"
+          HorizontalAlignment="Center"
+          ColumnDefinitions="Auto,Auto">
+
+      <Button Grid.Column="0"
+              Margin="0,0,10,0"
+              Classes="flat primary"
+              Command="{Binding ConfirmCommand}"
+              Content="{Binding YesText}"
+              FontFamily="{StaticResource FontDefault}">
+        <Button.Background>
+          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0.0" Color="#96B9D9" />
+            <GradientStop Offset="4.0" Color="#202959" />
+            <GradientStop Offset="0.8" Color="#37538C" />
+          </LinearGradientBrush>
+        </Button.Background>
+      </Button>
+
+      <Button Grid.Column="1"
+              Classes="flat primary"
+              Command="{Binding CancelCommand}"
+              Content="{Binding NoText}"
+              FontFamily="{StaticResource FontDefault}">
+        <Button.Background>
+          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0.0" Color="#96B9D9" />
+            <GradientStop Offset="4.0" Color="#202959" />
+            <GradientStop Offset="0.8" Color="#37538C" />
+          </LinearGradientBrush>
+        </Button.Background>
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>

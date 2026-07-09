@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace Launcher.Views;
 
@@ -13,6 +14,11 @@ public partial class Settings : Window
         InitializeComponent();
 
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+    }
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)

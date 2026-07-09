@@ -67,6 +67,14 @@ public partial class Server : ObservableObject
     [ObservableProperty]
     private ObservableStringBuilder markdownBuilder = new();
 
+    public bool IsOfflineProfile => string.IsNullOrWhiteSpace(Info.Url)
+        || Info.Name.Contains("local", StringComparison.OrdinalIgnoreCase)
+        || Info.Name.Contains("offline", StringComparison.OrdinalIgnoreCase);
+
+    public string ProfileSubtitle => IsOfflineProfile ? "Local Server" : "Online Server";
+
+    public string ProfileTitle => IsOfflineProfile ? "Offline Mode" : Info.Name;
+
     public Server()
     {
 #if DEBUG && DESIGNMODE
@@ -101,10 +109,13 @@ public partial class Server : ObservableObject
         await RefreshCommand.ExecuteAsync(null);
     }
 
+    public void NotifyRuntimeStateChanged() => _main.RefreshRuntimeState();
+
     public void ClientProcessExited(object? sender, EventArgs e)
     {
         Process?.Dispose();
         Process = null;
+        NotifyRuntimeStateChanged();
     }
 
     [RelayCommand]
@@ -142,9 +153,9 @@ public partial class Server : ObservableObject
 
                     switch (result.Result)
                     {
-                        case ManifestResult.UnsupportedVersion:
+                        case ManifestResult.Outdated:
                             ServerStatusFill = RedBrush;
-                            Status = App.GetText("Text.ServerStatus.UnsupportedVersion");
+                            Status = App.GetText("Text.ServerStatus.Outdated");
                             break;
 
                         default:
@@ -227,9 +238,20 @@ public partial class Server : ObservableObject
     {
         if (Process != null)
         {
-            App.AddNotification("Unable to launch, the game is already open.", true);
+            try
+            {
+                if (!Process.HasExited)
+                    Process.Kill(entireProcessTree: true);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error stopping game process for server: '{Name}'.", Info.Name);
+                App.AddNotification("Unable to stop the game process.", true);
+            }
 
-            _logger.Warn("Unable to launch, the game is already open for server: '{Name}'.", Info.Name);
+            Process?.Dispose();
+            Process = null;
+            NotifyRuntimeStateChanged();
 
             return;
         }
@@ -281,6 +303,7 @@ public partial class Server : ObservableObject
 
         // All checks passed, show the login popup
         App.ShowPopup(new Login(this));
+        _main.RefreshRuntimeState();
     }
 
     [RelayCommand]

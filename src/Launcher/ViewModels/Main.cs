@@ -36,6 +36,14 @@ public partial class Main : ObservableObject
     [ObservableProperty]
     private SemanticVersion version = App.CurrentVersion;
 
+    public string DisplayName => string.IsNullOrWhiteSpace(Settings.Instance.DisplayName)
+        ? "CoderA"
+        : Settings.Instance.DisplayName.Trim();
+
+    public bool IsGameRunning => Servers.Any(x => x.Process is not null);
+
+    public string PlayButtonText => IsGameRunning ? "Stop Game" : "Play";
+
     public AvaloniaList<Server> Servers { get; } = [];
     public AvaloniaList<Notification> Notifications { get; } = [];
 
@@ -54,6 +62,11 @@ public partial class Main : ObservableObject
         // Subscribe to changes in the server list from settings to keep the UI in sync.
         Settings.Instance.ServerInfoList.CollectionChanged += ServerInfoList_CollectionChanged;
         Settings.Instance.DiscordActivityChanged += (_, _) => UpdateDiscordActivity();
+        Settings.Instance.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Settings.DisplayName))
+                OnPropertyChanged(nameof(DisplayName));
+        };
     }
 
     private void ServerInfoList_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -79,17 +92,33 @@ public partial class Main : ObservableObject
         {
             Servers.Add(new Server(serverInfo, this));
         }
-
-        if (Settings.Instance.ServerInfoList.Count == 0)
-        {
-            _logger.Info("No servers found in settings. Adding default servers.");
-            foreach (var defaultServerUrl in Constants.DefaultServerUrls)
-            {
-                _ = AddServer.TryAddServerAsync(defaultServerUrl);
-            }
-        }
-
         UpdateDiscordActivity();
+    }
+
+    partial void OnActiveServerChanged(Server? value)
+    {
+        if (value is null)
+            return;
+
+        _ = RefreshSelectedServerAsync(value);
+    }
+
+    private async Task RefreshSelectedServerAsync(Server value)
+    {
+        try
+        {
+            await value.OnShowAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Error refreshing selected server.");
+        }
+    }
+
+    public void RefreshRuntimeState()
+    {
+        OnPropertyChanged(nameof(IsGameRunning));
+        OnPropertyChanged(nameof(PlayButtonText));
     }
 
     public void UpdateDiscordActivity()
@@ -120,7 +149,38 @@ public partial class Main : ObservableObject
     }
 
     [RelayCommand]
-    public void ShowAddServer() => App.ShowPopup(new AddServer());
+    public void AddServer()
+    {
+        var window = App.GetWindow();
+        var viewModel = new AddServer();
+        var dialog = new Views.AddServerDialog(viewModel);
+
+        dialog.ShowDialog<bool?>(window);
+    }
+
+    [RelayCommand]
+    public Task OpenDiscordAsync() => OpenExternalUrlAsync("https://discord.gg/x7Xfz99Ydv", "Unable to open Discord link.");
+
+    [RelayCommand]
+    public Task OpenRedditAsync() => OpenExternalUrlAsync("https://www.reddit.com/r/freerealms/", "Unable to open Reddit link.");
+
+    private static async Task OpenExternalUrlAsync(string url, string errorMessage)
+    {
+        bool result;
+
+        try
+        {
+            var window = App.GetWindow();
+            result = await window.Launcher.LaunchUriAsync(new Uri(url));
+        }
+        catch
+        {
+            result = false;
+        }
+
+        if (!result)
+            App.AddNotification(errorMessage, true);
+    }
 
     [RelayCommand]
     public async Task OpenLogsAsync()
