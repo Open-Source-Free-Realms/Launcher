@@ -71,3 +71,17 @@ public static class CredentialHelper
     }
 
     public static void Clear(ServerInfo server)
+    {
+        if (_store is null)
+            return;
+
+        try
+        {
+            _store.Remove(PasswordService, server.SavePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to remove the password from the OS credential store.");
+        }
+    }
+}
