@@ -1,5 +1,8 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 
 using GitCredentialManager;
 
@@ -15,24 +18,23 @@ public static class CredentialHelper
 
     private const string PasswordService = "passwords";
 
+    private const string PasswordFile = ".password";
+
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private static readonly ICredentialStore? _store = CreateStore();
 
     private static ICredentialStore? CreateStore()
     {
+        if (OperatingSystem.IsWindows())
+            return null;
+
         try
         {
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(CredStoreEnv)))
             {
-                string? store = null;
-
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                    store = "wincredman";
-                else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                    store = "keychain";
-                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                    // Almost all Linux DEs use credential managers that implement the secret service
-                    store = "secretservice";
+                string? store = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "keychain"
+                    : RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? "secretservice"
+                    : null;
 
                 if (store is not null)
                     Environment.SetEnvironmentVariable(CredStoreEnv, store);
@@ -49,6 +51,23 @@ public static class CredentialHelper
 
     public static string? GetPassword(ServerInfo server)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            var path = Path.Combine(server.SavePath, PasswordFile);
+
+            if (!File.Exists(path))
+                return null;
+
+            try
+            {
+                return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser));
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         if (_store is null)
             return null;
 
@@ -66,6 +85,12 @@ public static class CredentialHelper
 
     public static void SavePassword(ServerInfo server, string password)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            File.WriteAllBytes(Path.Combine(server.SavePath, PasswordFile), ProtectedData.Protect(Encoding.UTF8.GetBytes(password), null, DataProtectionScope.CurrentUser));
+            return;
+        }
+
         if (_store is null)
             return;
 
@@ -81,6 +106,16 @@ public static class CredentialHelper
 
     public static void Clear(ServerInfo server)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            var path = Path.Combine(server.SavePath, PasswordFile);
+
+            if (File.Exists(path))
+                File.Delete(path);
+
+            return;
+        }
+
         if (_store is null)
             return;
 
