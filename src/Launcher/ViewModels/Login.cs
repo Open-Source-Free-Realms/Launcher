@@ -62,7 +62,7 @@ public partial class Login : Popup
 
         // Move any legacy plaintext password into the OS secret store, then load it back.
         MigrateLegacyPassword();
-        Password = RememberPassword ? CredentialService.GetPassword(_server.Info) ?? string.Empty : string.Empty;
+        Password = RememberPassword ? CredentialHelper.GetPassword(_server.Info) ?? string.Empty : string.Empty;
 
         View = new Views.Login
         {
@@ -87,7 +87,7 @@ public partial class Login : Popup
         _server.Info.RememberPassword = value;
 
         if (!value)
-            CredentialService.Clear(_server.Info);
+            CredentialHelper.Clear(_server.Info);
 
         Settings.Instance.Save();
     }
@@ -179,9 +179,9 @@ public partial class Login : Popup
         _server.Info.Username = RememberUsername && !string.IsNullOrEmpty(Username) ? Username : null;
 
         if (RememberPassword && !string.IsNullOrEmpty(Password))
-            CredentialService.SavePassword(_server.Info, Password);
+            CredentialHelper.SavePassword(_server.Info, Password);
         else
-            CredentialService.Clear(_server.Info);
+            CredentialHelper.Clear(_server.Info);
 
         Settings.Instance.Save();
     }
@@ -194,7 +194,7 @@ public partial class Login : Popup
             return;
 
         if (_server.Info.RememberPassword)
-            CredentialService.SavePassword(_server.Info, legacyPassword);
+            CredentialHelper.SavePassword(_server.Info, legacyPassword);
 
         _server.Info.LegacyPassword = null;
         Settings.Instance.Save();

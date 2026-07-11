@@ -53,7 +53,7 @@ public partial class DeleteServer : Popup
             return false;
         }
 
-        CredentialService.Clear(Info);
+        CredentialHelper.Clear(Info);
         Settings.Instance.ServerInfoList.Remove(Info);
         Settings.Instance.Save();
 

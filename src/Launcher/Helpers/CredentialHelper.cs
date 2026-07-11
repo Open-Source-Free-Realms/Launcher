@@ -7,9 +7,9 @@ using Launcher.Models;
 
 using NLog;
 
-namespace Launcher.Services;
+namespace Launcher.Helpers;
 
-public static class CredentialService
+public static class CredentialHelper
 {
     private const string LinuxCredStoreEnv = "GCM_CREDENTIAL_STORE";
 
