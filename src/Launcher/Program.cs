@@ -62,7 +62,6 @@ internal sealed class Program
         config.AddRule(LogLevel.Debug, LogLevel.Fatal, debuggerTarget);
 #endif
 
-        // Ensure logs directory exists
         var logsDir = Path.Combine(Directory.GetCurrentDirectory(), "logs");
         if (!Directory.Exists(logsDir))
         {

@@ -54,7 +54,6 @@ public partial class Login : Popup
 
         AddSecureWarning();
 
-        // Load saved credentials based on user's preferences
         RememberUsername = _server.Info.RememberUsername;
         RememberPassword = _server.Info.RememberPassword;
         Username = RememberUsername ? _server.Info.Username ?? string.Empty : string.Empty;
@@ -66,7 +65,6 @@ public partial class Login : Popup
         };
     }
 
-    // Handles changes to the "Remember Username" checkbox
     partial void OnRememberUsernameChanged(bool value)
     {
         _server.Info.RememberUsername = value;
@@ -77,7 +75,6 @@ public partial class Login : Popup
         Settings.Instance.Save();
     }
 
-    // Handles changes to the "Remember Password" checkbox
     partial void OnRememberPasswordChanged(bool value)
     {
         _server.Info.RememberPassword = value;
@@ -112,14 +109,13 @@ public partial class Login : Popup
 
             var loginUri = new Uri(baseUri, "login");
 
-            // Send login request to the API
             var httpResponse = await httpClient.PostAsJsonAsync(loginUri, loginRequest);
 
             if (httpResponse.StatusCode == HttpStatusCode.Unauthorized)
             {
                 App.AddNotification(App.GetText("Text.Login.Unauthorized"), true);
 
-                Password = string.Empty; // Clear password field on failure
+                Password = string.Empty;
 
                 return false;
             }
@@ -146,7 +142,6 @@ public partial class Login : Popup
 
             SaveRememberedCredentials();
 
-            // If login is successful, launch the client
             await LaunchClientAsync(loginResponse.SessionId, loginResponse.LaunchArguments);
 
             return true;
@@ -212,7 +207,6 @@ public partial class Login : Popup
         _server.Process = new Process();
         _server.Process.StartInfo.WorkingDirectory = workingDirectory;
 
-        // Platform-specific process startup logic
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
         {
             var winePath = WineHelper.GetPath();

@@ -9,6 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -67,13 +69,68 @@ public partial class Server : ObservableObject
     [ObservableProperty]
     private ObservableStringBuilder markdownBuilder = new();
 
+    /// <summary>Whether this is the built-in local server profile.</summary>
+    public bool IsLocalServer { get; private init; }
+
     public bool IsOfflineProfile => string.IsNullOrWhiteSpace(Info.Url)
         || Info.Name.Contains("local", StringComparison.OrdinalIgnoreCase)
         || Info.Name.Contains("offline", StringComparison.OrdinalIgnoreCase);
 
-    public string ProfileSubtitle => IsOfflineProfile ? "Local Server" : "Online Server";
+    public string ProfileSubtitle => IsLocalServer
+        ? "Built-in Server"
+        : (IsOfflineProfile ? "Local Server" : "Online Server");
 
-    public string ProfileTitle => IsOfflineProfile ? "Offline Mode" : Info.Name;
+    public string ProfileTitle => IsLocalServer
+        ? "Local Server"
+        : (IsOfflineProfile ? "Offline Mode" : Info.Name);
+
+    /// <summary>Creates the built-in server shown at the top of the list.</summary>
+    public static Server CreateLocal(Main main)
+    {
+        var info = new ServerInfo
+        {
+            Url = string.Empty,
+            Name = "Local Server",
+            Description = string.Empty,
+            WebApiUrl = string.Empty,
+            LoginServer = string.Empty,
+            SavePath = string.Empty
+        };
+
+        return new Server(info, main) { IsLocalServer = true };
+    }
+
+    private static readonly IImage IconGray = new Bitmap(AssetLoader.Open(new Uri("avares://Launcher/Assets/ServerIcons/Server_Icon_Gray.png")));
+    private static readonly IImage IconRed = new Bitmap(AssetLoader.Open(new Uri("avares://Launcher/Assets/ServerIcons/Server_Icon_Red.png")));
+    private static readonly IImage IconGreen = new Bitmap(AssetLoader.Open(new Uri("avares://Launcher/Assets/ServerIcons/Server_Icon_Green.png")));
+
+    public static readonly string[] IconColors =
+        ["Blue", "Gray", "Green", "Orange", "Pink", "Purple", "Red", "Teal", "Yellow"];
+
+    private static readonly ConcurrentDictionary<string, IImage> _iconCache = new();
+
+    private static IImage LoadIcon(string color)
+        => _iconCache.GetOrAdd(color, c => new Bitmap(AssetLoader.Open(
+            new Uri($"avares://Launcher/Assets/ServerIcons/Server_Icon_{c}.png"))));
+
+    public IImage ServerIconSource
+    {
+        get
+        {
+            if (IsLocalServer)
+                return LocalServerHelper.IsRunning ? IconGreen : LoadIcon("Blue");
+
+            if (!string.IsNullOrEmpty(Info.IconColor)
+                && IconColors.Contains(Info.IconColor))
+                return LoadIcon(Info.IconColor);
+
+            if (IsOfflineProfile)
+                return IconGray;
+            if (!IsOnline)
+                return IconRed;
+            return IconGreen;
+        }
+    }
 
     public Server()
     {
@@ -106,6 +163,15 @@ public partial class Server : ObservableObject
         MarkdownBuilder.Clear();
         MarkdownBuilder.Append(Info.Description);
 
+        if (IsLocalServer)
+        {
+            Status = LocalServerHelper.IsRunning ? "Running" : "Stopped";
+            IsEnabled = true;
+            OnPropertyChanged(nameof(ServerIconSource));
+
+            return;
+        }
+
         await RefreshCommand.ExecuteAsync(null);
     }
 
@@ -116,6 +182,18 @@ public partial class Server : ObservableObject
         Process?.Dispose();
         Process = null;
         NotifyRuntimeStateChanged();
+    }
+
+    [RelayCommand]
+    private async Task EditAsync()
+    {
+        _main.EditServer(this);
+
+        OnPropertyChanged(nameof(ProfileTitle));
+        OnPropertyChanged(nameof(ProfileSubtitle));
+        OnPropertyChanged(nameof(ServerIconSource));
+
+        await OnShowAsync();
     }
 
     [RelayCommand]
@@ -138,8 +216,8 @@ public partial class Server : ObservableObject
 
         if (!string.IsNullOrEmpty(Info.Url))
         {
-        try
-        {
+            try
+            {
                 var result = await HttpHelper.GetServerManifestAsync(Info.Url);
 
                 if (result.Result != ManifestResult.Success || result.ServerManifest is null)
@@ -165,7 +243,6 @@ public partial class Server : ObservableObject
                     }
 
                     IsEnabled = false;
-
                     return;
                 }
 
@@ -173,7 +250,6 @@ public partial class Server : ObservableObject
 
                 Info.Name = serverManifest.Name;
                 Info.Description = serverManifest.Description;
-
                 Info.WebApiUrl = serverManifest.WebApiUrl;
                 Info.LoginServer = serverManifest.LoginServer;
 
@@ -185,11 +261,9 @@ public partial class Server : ObservableObject
                 Status = App.GetText("Text.ServerStatus.Offline");
 
                 App.AddNotification("An error occurred while getting server info.", true);
-
                 _logger.Error(ex, "An exception was thrown while getting server info for: {Url}.", Info.Url);
 
                 IsEnabled = false;
-
                 return;
             }
         }
@@ -207,7 +281,6 @@ public partial class Server : ObservableObject
                     : "Text.ServerStatus.Online");
 
                 OnlinePlayers = serverStatus.OnlinePlayers;
-
                 ServerStatusFill = serverStatus.IsLocked
                     ? RedBrush
                     : GreenBrush;
@@ -215,7 +288,6 @@ public partial class Server : ObservableObject
             else
             {
                 Status = App.GetText("Text.ServerStatus.Offline");
-
                 OnlinePlayers = 0;
                 ServerStatusFill = RedBrush;
             }
@@ -226,16 +298,37 @@ public partial class Server : ObservableObject
             Status = App.GetText("Text.ServerStatus.Offline");
 
             _logger.Error(ex, "Error refreshing server status for: '{Name}'.", Info.Name);
-
             App.AddNotification("Unable to refresh server status.", true);
         }
 
         IsEnabled = true;
-        }
+    }
 
     [RelayCommand(AllowConcurrentExecutions = false)]
     public async Task PlayAsync()
     {
+        if (IsLocalServer)
+        {
+            if (LocalServerHelper.IsRunning)
+            {
+                LocalServerHelper.Stop();
+                App.AddNotification("Local server stopped.", false);
+            }
+            else if (LocalServerHelper.Start())
+            {
+                App.AddNotification("Local server started.", false);
+            }
+            else
+            {
+                App.AddNotification("Unable to start the local server.", true);
+            }
+
+            OnPropertyChanged(nameof(ServerIconSource));
+            _main.RefreshRuntimeState();
+
+            return;
+        }
+
         if (Process != null)
         {
             try
@@ -258,17 +351,16 @@ public partial class Server : ObservableObject
 
         if (!string.IsNullOrEmpty(Info.Url))
         {
-        var clientManifest = await GetClientManifestAsync();
+            var clientManifest = await GetClientManifestAsync();
 
-        if (clientManifest is null)
-            return;
+            if (clientManifest is null)
+                return;
 
-        StatusMessage = App.GetText("Text.Server.VerifyClientFiles");
+            StatusMessage = App.GetText("Text.Server.VerifyClientFiles");
 
-        if (!await VerifyClientFilesAsync(clientManifest))
-        {
-            StatusMessage = string.Empty;
-
+            if (!await VerifyClientFilesAsync(clientManifest))
+            {
+                StatusMessage = string.Empty;
                 return;
             }
 
@@ -286,8 +378,8 @@ public partial class Server : ObservableObject
                                      {string.Join(Environment.NewLine, supportedLanguages)}
                                      """, true);
 
-            return;
-        }
+                return;
+            }
         }
 
         if (!IsOnline)
@@ -301,7 +393,6 @@ public partial class Server : ObservableObject
 
         StatusMessage = string.Empty;
 
-        // All checks passed, show the login popup
         App.ShowPopup(new Login(this));
         _main.RefreshRuntimeState();
     }
@@ -385,7 +476,6 @@ public partial class Server : ObservableObject
         {
             var filesDownloaded = 0;
 
-            // Choose between parallel and sequential download based on settings
             if (Settings.Instance.ParallelDownload)
             {
                 var parallelOptions = new ParallelOptions
@@ -421,7 +511,6 @@ public partial class Server : ObservableObject
             IsDownloading = false;
         }
 
-        // Report any files that failed to download
         if (!failedFiles.IsEmpty)
         {
             var message = new StringBuilder();
@@ -489,7 +578,6 @@ public partial class Server : ObservableObject
     {
         var results = new List<LocalFile>();
 
-        // Recurse into subfolders
         foreach (var folder in rootFolder.Folders)
         {
             var folderPath = Path.Combine(path, folder.Name);
@@ -499,7 +587,6 @@ public partial class Server : ObservableObject
             results.AddRange(folderResults);
         }
 
-        // Check files in the current folder
         foreach (var file in rootFolder.Files)
         {
             var fileDirectory = Path.Combine(Constants.SavePath, Info.SavePath, "Client", path);
@@ -511,12 +598,10 @@ public partial class Server : ObservableObject
                 {
                     await using var readStream = File.OpenRead(filePath);
 
-                    // First, check if file size matches. This is a quick check before hashing.
                     if (file.Size == readStream.Length)
                     {
                         var hash = await Task.Run(() => XXHash.Hash64(readStream));
 
-                        // If hash also matches, the file is valid.
                         if (file.Hash == hash)
                             continue;
                     }
@@ -527,7 +612,6 @@ public partial class Server : ObservableObject
                 }
             }
 
-            // If file doesn't exist, or size/hash mismatch, add it for download.
             results.Add(new LocalFile
             {
                 Path = path,
@@ -536,6 +620,11 @@ public partial class Server : ObservableObject
         }
 
         return results;
+    }
+
+    partial void OnIsOnlineChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ServerIconSource));
     }
 
     partial void OnProcessChanged(Process? value)

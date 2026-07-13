@@ -40,7 +40,8 @@ public partial class Main : ObservableObject
         ? "CoderA"
         : Settings.Instance.DisplayName.Trim();
 
-    public bool IsGameRunning => Servers.Any(x => x.Process is not null);
+    public bool IsGameRunning => Servers.Any(x => x.Process is not null)
+        || Helpers.LocalServerHelper.IsRunning;
 
     public string PlayButtonText => IsGameRunning ? "Stop Game" : "Play";
 
@@ -59,7 +60,6 @@ public partial class Main : ObservableObject
         }
 #endif
 
-        // Subscribe to changes in the server list from settings to keep the UI in sync.
         Settings.Instance.ServerInfoList.CollectionChanged += ServerInfoList_CollectionChanged;
         Settings.Instance.DiscordActivityChanged += (_, _) => UpdateDiscordActivity();
         Settings.Instance.PropertyChanged += (_, e) =>
@@ -69,18 +69,20 @@ public partial class Main : ObservableObject
         };
     }
 
+    // The built-in server occupies the first row.
+    private const int LocalServerOffset = 1;
+
     private void ServerInfoList_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewStartingIndex != -1)
         {
             var serverInfo = Settings.Instance.ServerInfoList[e.NewStartingIndex];
 
-            Servers.Add(new Server(serverInfo, this));
+            Servers.Insert(e.NewStartingIndex + LocalServerOffset, new Server(serverInfo, this));
         }
         else if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex != -1)
         {
-            Servers.RemoveAt(e.OldStartingIndex);
-            // If ActiveServer was removed, set to null
+            Servers.RemoveAt(e.OldStartingIndex + LocalServerOffset);
             if (ActiveServer != null && !Servers.Contains(ActiveServer))
                 ActiveServer = null;
         }
@@ -88,6 +90,8 @@ public partial class Main : ObservableObject
 
     public void OnLoad()
     {
+        Servers.Add(Server.CreateLocal(this));
+
         foreach (var serverInfo in Settings.Instance.ServerInfoList)
         {
             Servers.Add(new Server(serverInfo, this));
@@ -158,6 +162,15 @@ public partial class Main : ObservableObject
         dialog.ShowDialog<bool?>(window);
     }
 
+    public void EditServer(Server server)
+    {
+        var window = App.GetWindow();
+        var viewModel = new AddServer(server.Info);
+        var dialog = new Views.AddServerDialog(viewModel);
+
+        dialog.ShowDialog<bool?>(window);
+    }
+
     [RelayCommand]
     public Task OpenDiscordAsync() => OpenExternalUrlAsync("https://discord.gg/x7Xfz99Ydv", "Unable to open Discord link.");
 
@@ -209,7 +222,7 @@ public partial class Main : ObservableObject
     [RelayCommand]
     public void DeleteServer()
     {
-        if (ActiveServer == null)
+        if (ActiveServer == null || ActiveServer.IsLocalServer)
             return;
 
         if (ActiveServer.IsDownloading)
@@ -218,19 +231,16 @@ public partial class Main : ObservableObject
             return;
         }
 
-        // Show a confirmation dialog before deleting
         App.ShowPopup(new DeleteServer(ActiveServer.Info));
     }
 
     public void OnReceiveNotification(Notification notification)
     {
-        // Limit the number of visible notifications
         if (Notifications.Count >= 3)
             Notifications.RemoveAt(0);
 
         Notifications.Add(notification);
 
-        // Wait for a few seconds before removing the notification
         Task.Run(async () =>
         {
             await Task.Delay(3000);

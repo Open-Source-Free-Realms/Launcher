@@ -20,6 +20,12 @@ public partial class AddServerDialog : Window
         InitializeComponent();
 
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        if (_viewModel.IsEditMode)
+        {
+            Title = "Edit Server";
+            MinHeight = Height = 600;
+        }
     }
 
     private async void OnAddClick(object? sender, RoutedEventArgs e)

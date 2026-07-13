@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 
 namespace Launcher.Helpers;
 
-/// <summary>
-/// Reports download progress as bytes received out of the total (when known).
-/// </summary>
 public readonly record struct DownloadProgress(long BytesReceived, long? TotalBytes)
 {
     public double? Percentage =>
@@ -18,9 +15,6 @@ public readonly record struct DownloadProgress(long BytesReceived, long? TotalBy
 
     public double? TotalMegabytes => TotalBytes is > 0 ? TotalBytes.Value / 1024d / 1024d : null;
 
-    /// <summary>
-    /// Human-readable progress, e.g. "12.3 MB / 30.0 MB (41%)" or "12.3 MB" when total is unknown.
-    /// </summary>
     public override string ToString()
     {
         if (TotalMegabytes is { } total && Percentage is { } pct)
@@ -32,9 +26,6 @@ public readonly record struct DownloadProgress(long BytesReceived, long? TotalBy
 
 public static class DownloadHelper
 {
-    /// <summary>
-    /// Downloads a file to <paramref name="destinationPath"/> while reporting progress.
-    /// </summary>
     public static async Task DownloadFileAsync(
         string url,
         string destinationPath,
@@ -55,8 +46,7 @@ public static class DownloadHelper
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
-        // Download to a temporary file first, then move it into place so a cancelled or
-        // failed download never leaves a corrupt file at the destination.
+        // Keep incomplete downloads out of the destination path.
         var tempPath = destinationPath + ".part";
 
         try
@@ -69,7 +59,6 @@ public static class DownloadHelper
                 long totalRead = 0;
                 int read;
 
-                // Throttle progress reports so the UI isn't flooded.
                 var lastReport = DateTime.MinValue;
 
                 while ((read = await contentStream.ReadAsync(buffer, cancellationToken)) > 0)
@@ -88,7 +77,6 @@ public static class DownloadHelper
                 progress?.Report(new DownloadProgress(totalRead, totalBytes));
             }
 
-            // Atomically replace any existing file at the destination.
             File.Move(tempPath, destinationPath, overwrite: true);
         }
         catch
@@ -107,7 +95,7 @@ public static class DownloadHelper
         }
         catch
         {
-            // Ignore cleanup failures.
+            // Best-effort cleanup.
         }
     }
 }

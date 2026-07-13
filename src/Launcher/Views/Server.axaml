@@ -102,7 +102,7 @@
               IsEnabled="{Binding IsEnabled}"
               IsVisible="{Binding PlayCommand.IsRunning, Converter={x:Static BoolConverters.Not}}">
         <Image Width="165"
-               Source="/Assets/fr_asset3.png"
+               Source="/Assets/Register/fr_asset3.png"
                Stretch="UniformToFill" />
       </Button>
       <TextBlock FontFamily="{StaticResource FontDefault}"

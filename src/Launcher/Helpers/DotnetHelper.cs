@@ -10,26 +10,14 @@ using NLog;
 
 namespace Launcher.Helpers;
 
-/// <summary>
-/// Detects the .NET runtime required by the bundled local server and, when missing,
-/// installs a portable copy via the official cross-platform dotnet-install script.
-/// Works on both Windows and Linux/macOS.
-/// </summary>
+/// <summary>Finds or installs the .NET runtime used by the local server.</summary>
 public static class DotnetHelper
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
-    /// <summary>
-    /// Directory where a portable .NET runtime is installed when the system does not provide one.
-    /// </summary>
     public static string PortableInstallDirectory =>
         Path.Combine(Constants.SavePath, "dotnet");
 
-    /// <summary>
-    /// Resolves the dotnet executable the launcher should use to run the local server.
-    /// Prefers a previously installed portable copy, then falls back to a system install.
-    /// Returns null if no runtime is available.
-    /// </summary>
     public static string? ResolveDotnetExecutable()
     {
         var executableName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "dotnet.exe" : "dotnet";
@@ -45,9 +33,6 @@ public static class DotnetHelper
         return null;
     }
 
-    /// <summary>
-    /// Returns true if a .NET runtime matching <see cref="Constants.DotnetRequiredVersion"/> is available.
-    /// </summary>
     public static bool IsRuntimeInstalled()
     {
         var dotnet = ResolveDotnetExecutable();
@@ -86,10 +71,6 @@ public static class DotnetHelper
         }
     }
 
-    /// <summary>
-    /// Downloads and installs a portable .NET runtime into <see cref="PortableInstallDirectory"/>.
-    /// Uses the official dotnet-install.ps1 (Windows) or dotnet-install.sh (Unix) script.
-    /// </summary>
     public static async Task<bool> InstallRuntimeAsync(
         IProgress<DownloadProgress>? progress = null,
         CancellationToken cancellationToken = default)
@@ -129,7 +110,6 @@ public static class DotnetHelper
             }
             else
             {
-                // Ensure the script is executable.
                 MakeExecutable(scriptPath);
 
                 startInfo = new ProcessStartInfo

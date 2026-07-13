@@ -17,14 +17,50 @@ public partial class AddServer : Popup
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
+    private readonly ServerInfo? _editingInfo;
+
     [Required]
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [CustomValidation(typeof(AddServer), nameof(ValidateServerUrl))]
     private string serverUrl = string.Empty;
 
+    [ObservableProperty]
+    private string serverName = string.Empty;
+
+    [ObservableProperty]
+    private string serverDescription = string.Empty;
+
+    [ObservableProperty]
+    private string iconColor = string.Empty;
+
+    public string[] IconColors => Server.IconColors;
+
+    public bool IsEditMode => _editingInfo is not null;
+
+    public string DialogTitle => IsEditMode ? "Edit Server" : "Add Server";
+    public string DialogSubtitle => IsEditMode
+        ? "Update this server's details and list icon."
+        : "Connect the launcher to a Free Realms server manifest.";
+    public string ConfirmText => IsEditMode ? "Save" : App.GetText("Text.Add");
+
     public AddServer()
     {
+        View = new Views.AddServer
+        {
+            DataContext = this
+        };
+    }
+
+    public AddServer(ServerInfo info)
+    {
+        _editingInfo = info;
+
+        ServerUrl = info.Url;
+        ServerName = info.Name;
+        ServerDescription = info.Description;
+        IconColor = info.IconColor;
+
         View = new Views.AddServer
         {
             DataContext = this
@@ -36,14 +72,11 @@ public partial class AddServer : Popup
         if (string.IsNullOrWhiteSpace(serverUrl))
             return new ValidationResult(App.GetText("Text.Add_Server.InvalidServerUrl1", "<empty>"));
 
-        // Remove leading/trailing whitespace to handle accidental spaces from copy-pasting.
         serverUrl = serverUrl.Trim();
 
-        // Ensure the URL is a valid, absolute URI.
         if (!Uri.TryCreate(serverUrl, UriKind.Absolute, out var serverUri))
             return new ValidationResult(App.GetText("Text.Add_Server.InvalidServerUrl1", serverUrl));
 
-        // Ensure the URL scheme is either HTTP or HTTPS.
         if (serverUri.Scheme != Uri.UriSchemeHttp && serverUri.Scheme != Uri.UriSchemeHttps)
             return new ValidationResult(App.GetText("Text.Add_Server.InvalidServerUrl2", serverUrl));
 
@@ -54,7 +87,30 @@ public partial class AddServer : Popup
     {
         ProgressDescription = App.GetText("Text.Add_Server.Loading");
 
-        return OnAddServerAsync();
+        return IsEditMode ? OnEditServerAsync() : OnAddServerAsync();
+    }
+
+    private Task<bool> OnEditServerAsync()
+    {
+        try
+        {
+            _editingInfo!.Url = ServerUrl.Trim();
+            _editingInfo.Name = ServerName.Trim();
+            _editingInfo.Description = ServerDescription;
+            _editingInfo.IconColor = IconColor ?? string.Empty;
+
+            Settings.Instance.Save();
+
+            return Task.FromResult(true);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "An exception occurred while updating server.");
+
+            App.AddNotification("An error occurred while updating server.", true);
+
+            return Task.FromResult(false);
+        }
     }
 
     private async Task<bool> OnAddServerAsync()
@@ -63,7 +119,6 @@ public partial class AddServer : Popup
         {
             ServerUrl = ServerUrl.Trim();
 
-            // Fetch the server manifest from the provided URL.
             var result = await HttpHelper.GetServerManifestAsync(ServerUrl);
 
             if (result.Result != ManifestResult.Success || result.ServerManifest is null)
@@ -78,7 +133,6 @@ public partial class AddServer : Popup
 
             var serverManifest = result.ServerManifest;
 
-            // Validate the manifest data.
             if (string.IsNullOrEmpty(serverManifest.Name))
             {
                 App.AddNotification("""
@@ -89,7 +143,6 @@ public partial class AddServer : Popup
                 return false;
             }
 
-            // Create a unique local directory for the server's files.
             if (!TryCreateSavePath(serverManifest.Name, out var savePath))
             {
                 App.AddNotification("""
@@ -100,7 +153,6 @@ public partial class AddServer : Popup
                 return false;
             }
 
-            // If all checks pass, create the ServerInfo object and save it.
             var serverInfo = new ServerInfo
             {
                 Url = ServerUrl,
@@ -134,7 +186,6 @@ public partial class AddServer : Popup
         path = string.Empty;
         try
         {
-            // Sanitize the server name to be a valid directory name.
             var validName = name.ToValidDirectoryName();
             var basePath = Path.Combine(Constants.SavePath, Constants.ServersDirectory);
             Directory.CreateDirectory(basePath);
@@ -142,18 +193,15 @@ public partial class AddServer : Popup
             int counter = 1;
             string currentName = validName;
 
-            // Loop until a unique directory name is found.
             while (true)
             {
                 var candidatePath = Path.Combine(basePath, currentName);
                 if (!Directory.Exists(candidatePath))
                 {
-                    // Found a unique name, create the directory.
                     Directory.CreateDirectory(candidatePath);
                     path = candidatePath;
                     return true;
                 }
-                // If the directory exists, append a counter and try again.
                 currentName = $"{validName}_{counter++}";
             }
         }

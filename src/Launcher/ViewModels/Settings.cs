@@ -158,6 +158,9 @@ public partial class Settings : ObservableObject
     private string displayName = "CoderA";
 
     [ObservableProperty]
+    private bool advancedSettingsEnabled = false;
+
+    [ObservableProperty]
     private AvaloniaList<ServerInfo> serverInfoList = [];
 
     public event EventHandler? LocaleChanged;

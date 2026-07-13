@@ -1,13 +1,11 @@
 #!/bin/bash
 set -e
 
-# Find the absolute path of the script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Check if version parameter is provided
 if [ "$#" -ne 1 ]; then
     echo "Version number is required."
-    echo "Usage: ./build.sh [version]"
+    echo "Usage: ./build_linux-x64.sh [version]"
     exit 1
 fi
 
@@ -16,9 +14,9 @@ RELEASE_DIR="$SCRIPT_DIR/releases"
 PUBLISH_DIR="$SCRIPT_DIR/publish"
 
 echo ""
-echo "Compiling Launcher with dotnet..."
+echo "Publishing launcher..."
 dotnet publish ./src/Launcher.slnx -c Release --self-contained -r linux-x64 --property:PublishDir="$PUBLISH_DIR"
 
 echo ""
-echo "Building Velopack Release v$BUILD_VERSION"
+echo "Building Velopack release v$BUILD_VERSION..."
 vpk pack --packTitle "OSFR Launcher" --packAuthors "OSFR Team" -u OSFRLauncher -e Launcher -o "$RELEASE_DIR" -p "$PUBLISH_DIR" -i ./assets/icon.png -v $BUILD_VERSION

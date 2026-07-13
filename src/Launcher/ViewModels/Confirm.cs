@@ -4,9 +4,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Launcher.ViewModels;
 
-/// <summary>
-/// A generic yes/no confirmation popup. The result is exposed via <see cref="ResultTask"/>.
-/// </summary>
 public partial class Confirm : Popup
 {
     private readonly TaskCompletionSource<bool> _result = new();
@@ -23,9 +20,6 @@ public partial class Confirm : Popup
     [ObservableProperty]
     private string noText;
 
-    /// <summary>
-    /// Completes with true if the user confirmed, false otherwise.
-    /// </summary>
     public Task<bool> ResultTask => _result.Task;
 
     public Confirm(string title, string message, string? yesText = null, string? noText = null)
@@ -41,7 +35,6 @@ public partial class Confirm : Popup
         };
     }
 
-    // The base Popup uses ConfirmCommand (Yes) -> ProcessAsync, and CancelCommand (No) -> CancelPopup.
     public override Task<bool> ProcessAsync()
     {
         _result.TrySetResult(true);

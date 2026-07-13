@@ -179,7 +179,6 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            // Catch this, because it's a fire and forget method, to prevent crashes.
             Debug.WriteLine(ex);
         }
     }

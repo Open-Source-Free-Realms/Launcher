@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Launcher\\Launcher.csproj": {}
+    "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Launcher\\Launcher.csproj": {}
   },
   "projects": {
-    "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Discord\\Discord.csproj": {
+    "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Discord\\Discord.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Discord\\Discord.csproj",
+        "projectUniqueName": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Discord\\Discord.csproj",
         "projectName": "Discord",
-        "projectPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Discord\\Discord.csproj",
+        "projectPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Discord\\Discord.csproj",
         "packagesPath": "C:\\Users\\bzorl\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Discord\\obj\\",
+        "outputPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Discord\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\bzorl\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -337,14 +337,14 @@
         }
       }
     },
-    "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Launcher\\Launcher.csproj": {
+    "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Launcher\\Launcher.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Launcher\\Launcher.csproj",
+        "projectUniqueName": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Launcher\\Launcher.csproj",
         "projectName": "Launcher",
-        "projectPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Launcher\\Launcher.csproj",
+        "projectPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Launcher\\Launcher.csproj",
         "packagesPath": "C:\\Users\\bzorl\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Launcher\\obj\\",
+        "outputPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Launcher\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\bzorl\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -359,8 +359,8 @@
           "net10.0": {
             "targetAlias": "net10.0",
             "projectReferences": {
-              "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Discord\\Discord.csproj": {
-                "projectPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\LauncherV2\\src\\Discord\\Discord.csproj"
+              "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Discord\\Discord.csproj": {
+                "projectPath": "c:\\Users\\bzorl\\OneDrive\\Masaüstü\\FreeRealmsJS\\1xLauncher Build\\OSFR-Launcher-UI-staging\\src\\Discord\\Discord.csproj"
               }
             }
           }
@@ -396,14 +396,6 @@
             "Avalonia.Themes.Fluent": {
               "target": "Package",
               "version": "[12.0.4, )"
-            },
-            "AvaloniaUI.DiagnosticsSupport": {
-              "target": "Package",
-              "version": "[2.2.2, )"
-            },
-            "Bogus": {
-              "target": "Package",
-              "version": "[35.6.5, )"
             },
             "CommunityToolkit.Mvvm": {
               "target": "Package",

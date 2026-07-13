@@ -11,40 +11,26 @@ using NLog;
 
 namespace Launcher.Helpers;
 
-/// <summary>
-/// Detects the Node.js runtime required by the AuthBridge and, when missing,
-/// downloads a portable copy. Works on Windows, Linux and macOS so the user
-/// never has to install anything manually.
-/// </summary>
+/// <summary>Finds or installs the Node.js runtime used by AuthBridge.</summary>
 public static class NodeHelper
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
-    /// <summary>
-    /// Directory where a portable Node.js runtime is installed when none is found.
-    /// </summary>
     public static string PortableInstallDirectory =>
         Path.Combine(Constants.SavePath, "node");
 
-    /// <summary>
-    /// Resolves the node executable, preferring the bundled copy, then a portable
-    /// install, then a system install. Returns null if Node is not available.
-    /// </summary>
     public static string? ResolveNodeExecutable()
     {
         var executableName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "node.exe" : "node";
 
-        // 1. Bundled copy shipped next to the launcher (local_server/node).
         var bundledPath = Path.Combine(LocalServerHelper.LocalServerPath, "node", executableName);
         if (File.Exists(bundledPath))
             return bundledPath;
 
-        // 2. Portable copy installed on demand.
         var portablePath = Path.Combine(PortableInstallDirectory, executableName);
         if (File.Exists(portablePath))
             return portablePath;
 
-        // 3. System install on PATH.
         var systemPath = GetSystemNodePath();
         if (!string.IsNullOrEmpty(systemPath))
             return systemPath;
@@ -54,9 +40,6 @@ public static class NodeHelper
 
     public static bool IsInstalled() => !string.IsNullOrEmpty(ResolveNodeExecutable());
 
-    /// <summary>
-    /// Downloads and extracts a portable Node.js runtime into <see cref="PortableInstallDirectory"/>.
-    /// </summary>
     public static async Task<bool> InstallAsync(
         IProgress<DownloadProgress>? progress = null,
         CancellationToken cancellationToken = default)
@@ -95,10 +78,6 @@ public static class NodeHelper
         }
     }
 
-    /// <summary>
-    /// The Node archives contain a top-level versioned directory (e.g. node-v20.18.0-win-x64).
-    /// This flattens that into <see cref="PortableInstallDirectory"/> so node sits directly inside.
-    /// </summary>
     private static async Task ExtractWindowsAsync(string archivePath, CancellationToken cancellationToken)
     {
         var tempExtract = Path.Combine(Path.GetTempPath(), $"node_extract_{Guid.NewGuid():N}");
@@ -116,7 +95,6 @@ public static class NodeHelper
         var tempExtract = Path.Combine(Path.GetTempPath(), $"node_extract_{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempExtract);
 
-        // tar handles both .tar.xz (Linux) and .tar.gz (macOS).
         var startInfo = new ProcessStartInfo
         {
             FileName = "/bin/tar",
@@ -140,7 +118,6 @@ public static class NodeHelper
 
         FlattenInto(tempExtract, PortableInstallDirectory);
 
-        // Ensure the node binary is executable.
         var nodeBin = Path.Combine(PortableInstallDirectory, "bin", "node");
         if (File.Exists(nodeBin))
             MakeExecutable(nodeBin);
@@ -148,10 +125,6 @@ public static class NodeHelper
         TryDeleteDirectory(tempExtract);
     }
 
-    /// <summary>
-    /// Moves the contents of the single top-level directory inside <paramref name="extractRoot"/>
-    /// into <paramref name="destination"/>.
-    /// </summary>
     private static void FlattenInto(string extractRoot, string destination)
     {
         var topLevel = Directory.GetDirectories(extractRoot).FirstOrDefault() ?? extractRoot;

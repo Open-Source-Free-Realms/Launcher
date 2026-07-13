@@ -24,6 +24,11 @@ public sealed class ServerInfo : ObservableObject
     public required string LoginServer { get; set; }
 
     /// <summary>
+    /// Optional server list icon color (e.g. "Blue", "Green"). Empty means automatic.
+    /// </summary>
+    public string IconColor { get; set; } = string.Empty;
+
+    /// <summary>
     /// This is generated once the server is added.
     /// </summary>
     public required string SavePath { get; init; }

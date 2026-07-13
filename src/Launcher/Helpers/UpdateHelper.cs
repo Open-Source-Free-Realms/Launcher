@@ -11,10 +11,7 @@ using NuGet.Versioning;
 
 namespace Launcher.Helpers;
 
-/// <summary>
-/// Checks GitHub releases for a newer launcher version. Does not download or install
-/// anything itself; the caller decides whether to open the releases page in a browser.
-/// </summary>
+/// <summary>Checks GitHub for a newer launcher release.</summary>
 public static class UpdateHelper
 {
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
@@ -36,10 +33,6 @@ public static class UpdateHelper
         public bool Draft { get; set; }
     }
 
-    /// <summary>
-    /// Queries the latest GitHub release and compares it against the current version.
-    /// </summary>
-    /// <param name="apiUrl">GitHub API URL, e.g. https://api.github.com/repos/MyRealms/OSFRJS-Launcher/releases/latest</param>
     public static async Task<UpdateCheckResult> CheckForUpdateAsync(
         string apiUrl,
         SemanticVersion currentVersion,
@@ -57,7 +50,6 @@ public static class UpdateHelper
             if (release?.TagName is null || release.Draft)
                 return new UpdateCheckResult(false, null, null);
 
-            // Tags are usually like "v1.2.0" or "1.2.0".
             var tag = release.TagName.TrimStart('v', 'V');
 
             if (!SemanticVersion.TryParse(tag, out var latestVersion))

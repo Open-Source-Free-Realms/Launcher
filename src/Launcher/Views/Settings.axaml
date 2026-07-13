@@ -141,7 +141,7 @@
         </Canvas>
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
           <TextBlock FontFamily="{StaticResource FontDefault}" FontSize="25" FontWeight="Bold" Text="Launcher Settings" />
-          <TextBlock FontSize="11" Foreground="#8F8F8F" Text="Configure launcher profile, downloads, servers, client paths and diagnostics." />
+          <TextBlock FontSize="11" Foreground="#8F8F8F" Text="Manage your profile, downloads, server data, and diagnostics." />
         </StackPanel>
         <Border Grid.Column="2" Background="#151515" BorderBrush="#303030" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
           <Grid Margin="12,7" ColumnDefinitions="*,Auto">
@@ -155,7 +155,7 @@
     <TabControl Grid.Row="1" Classes="settings-tabs">
       <TabItem Header="General">
         <ScrollViewer Padding="24,22,24,18">
-          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16">
             <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
               <Grid Margin="18" ColumnDefinitions="*,220">
                 <StackPanel Grid.Column="0" Spacing="4">
@@ -200,10 +200,10 @@
             <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
               <Grid Margin="18" ColumnDefinitions="*,120">
                 <StackPanel Grid.Column="0" Spacing="4">
-                  <TextBlock FontSize="15" FontWeight="Bold" Text="Saved Server Profiles" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Servers currently added to this launcher." TextWrapping="Wrap" />
+                  <TextBlock FontSize="15" FontWeight="Bold" Text="Servers Folder" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Open the folder where each server profile is stored." TextWrapping="Wrap" />
                 </StackPanel>
-                <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="22" FontWeight="Bold" Foreground="#8DE760" Text="{Binding ServerInfoList.Count}" />
+                <Button Grid.Column="1" Classes="settings-action-button" Command="{Binding OpenServersDirectoryCommand}" Content="Open Folder" />
               </Grid>
             </Border>
 
@@ -211,7 +211,7 @@
               <Grid Margin="18" ColumnDefinitions="*,150">
                 <StackPanel Grid.Column="0" Spacing="4">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Launcher Updates" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Manually check for launcher updates without leaving Settings." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Check for launcher updates." TextWrapping="Wrap" />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="settings-action-button" Command="{Binding CheckForUpdatesCommand}" Content="Check Now" />
               </Grid>
@@ -227,66 +227,23 @@
               </Grid>
             </Border>
 
-            <Border Grid.Row="3" Grid.ColumnSpan="2" Background="#141414" BorderBrush="#252525" BorderThickness="1" CornerRadius="4">
-              <TextBlock Margin="16,12" FontSize="11" Foreground="#8D8D8D" Text="Settings are saved automatically when the settings window closes. There is intentionally no extra Done or X button inside this page." TextWrapping="Wrap" />
-            </Border>
-          </Grid>
-        </ScrollViewer>
-      </TabItem>
-
-      <TabItem Header="Account">
-        <ScrollViewer Padding="24,22,24,18">
-          <StackPanel Spacing="16">
-            <Border Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <Grid Margin="18" ColumnDefinitions="*,250">
-                <StackPanel Grid.Column="0" Spacing="4">
-                  <TextBlock FontSize="15" FontWeight="Bold" Text="Launcher Profile Name" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="This is shared with the General tab and appears on the launcher home screen." TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBox Grid.Column="1" Classes="settings-input" Text="{Binding DisplayName, Mode=TwoWay}" PlaceholderText="CoderA" />
-              </Grid>
-            </Border>
-
-            <Border Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <StackPanel Margin="18" Spacing="4">
-                <TextBlock FontSize="15" FontWeight="Bold" Text="Remembered Login" />
-                <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Remember username/password options are controlled per server from the login popup." />
-                <TextBlock FontSize="11" Foreground="#6F6F6F" Text="No global credential reset is wired here yet; this avoids silently deleting per-server credentials." />
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <TabItem Header="Servers">
-        <ScrollViewer Padding="24,22,24,18">
-          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
-            <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
+            <Border Grid.Row="3" Grid.ColumnSpan="2" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
               <Grid Margin="18" ColumnDefinitions="*,120">
                 <StackPanel Grid.Column="0" Spacing="4">
-                  <TextBlock FontSize="15" FontWeight="Bold" Text="Server Count" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Total server profiles saved by the launcher." TextWrapping="Wrap" />
+                  <TextBlock FontSize="15" FontWeight="Bold" Text="Advanced Settings" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Show runtime, path, and architecture details." TextWrapping="Wrap" />
                 </StackPanel>
-                <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="22" FontWeight="Bold" Foreground="#8DE760" Text="{Binding ServerInfoList.Count}" />
+                <CheckBox Grid.Column="1"
+                          Classes="settings-check"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Center"
+                          Content="Enabled"
+                          IsChecked="{Binding AdvancedSettingsEnabled, Mode=TwoWay}" />
               </Grid>
             </Border>
 
-            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <StackPanel Margin="18" Spacing="4">
-                <TextBlock FontSize="15" FontWeight="Bold" Text="Add Server" />
-                <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Adding a server is handled by the dedicated Add Server dialog from the main launcher page." TextWrapping="Wrap" />
-              </StackPanel>
-            </Border>
-
-            <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <Grid Margin="18" ColumnDefinitions="*,320,120" ColumnSpacing="10">
-                <StackPanel Grid.Column="0" Spacing="4">
-                  <TextBlock FontSize="15" FontWeight="Bold" Text="Servers Storage" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Each added server gets its own folder below this directory." TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding ServersDirectoryPath}" />
-                <Button Grid.Column="2" Classes="settings-action-button" Command="{Binding OpenServersDirectoryCommand}" Content="Open" />
-              </Grid>
+            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="#141414" BorderBrush="#252525" BorderThickness="1" CornerRadius="4">
+              <TextBlock Margin="16,12" FontSize="11" Foreground="#8D8D8D" Text="Changes are saved when this window closes." TextWrapping="Wrap" />
             </Border>
           </Grid>
         </ScrollViewer>
@@ -300,7 +257,7 @@
                 <Grid Margin="18" ColumnDefinitions="*,120">
                   <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock FontSize="15" FontWeight="Bold" Text="Parallel Download" />
-                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Download several client files at the same time." TextWrapping="Wrap" />
+                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Download multiple client files at once." TextWrapping="Wrap" />
                   </StackPanel>
                   <CheckBox Grid.Column="1" Classes="settings-check" HorizontalAlignment="Right" VerticalAlignment="Center" Content="Enabled" IsChecked="{Binding ParallelDownload, Mode=TwoWay}" ToolTip.Tip="{StaticResource Text.Settings.General.ParallelDownload.Tooltip}" />
                 </Grid>
@@ -310,7 +267,7 @@
                 <Grid Margin="18" ColumnDefinitions="*,150">
                   <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock FontSize="15" FontWeight="Bold" Text="Download Threads" />
-                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Higher values can be faster but heavier." TextWrapping="Wrap" />
+                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Sets the number of concurrent downloads." TextWrapping="Wrap" />
                   </StackPanel>
                   <avalonia:NumericUpDown Grid.Column="1" Classes="settings-number" HorizontalAlignment="Stretch" VerticalAlignment="Center" FormatString="F0" Maximum="{Binding MaxDownloadThreads}" Minimum="2" ToolTip.Tip="{StaticResource Text.Settings.General.ParallelDownloads.Tooltip}" Value="{Binding DownloadThreads, Mode=TwoWay}">
                     <avalonia:NumericUpDown.Styles>
@@ -328,7 +285,7 @@
               <Grid Margin="18" ColumnDefinitions="*,320,120" ColumnSpacing="10">
                 <StackPanel Grid.Column="0" Spacing="4">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Download Storage" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Launcher data, server profiles and downloaded clients are stored here." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Stores launcher data, server profiles, and game clients." TextWrapping="Wrap" />
                 </StackPanel>
                 <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding SaveDirectoryPath}" />
                 <Button Grid.Column="2" Classes="settings-action-button" Command="{Binding OpenSaveDirectoryCommand}" Content="Open" />
@@ -339,7 +296,7 @@
               <Grid Margin="18" ColumnDefinitions="*,120">
                 <StackPanel Grid.Column="0" Spacing="4">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Detected CPU Threads" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Maximum parallel download value is based on this number." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Used as the maximum download thread count." TextWrapping="Wrap" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="22" FontWeight="Bold" Foreground="#8DE760" Text="{Binding ProcessorCountText}" />
               </Grid>
@@ -348,42 +305,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Game Client">
-        <ScrollViewer Padding="24,22,24,18">
-          <StackPanel Spacing="16">
-            <Border Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <Grid Margin="18" ColumnDefinitions="*,230">
-                <StackPanel Grid.Column="0" Spacing="4">
-                  <TextBlock FontSize="15" FontWeight="Bold" Text="Client Executable" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Launcher starts this executable inside each downloaded client folder." TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding ClientExecutableName}" />
-              </Grid>
-            </Border>
-
-            <Border Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <Grid Margin="18" ColumnDefinitions="*,320,120" ColumnSpacing="10">
-                <StackPanel Grid.Column="0" Spacing="4">
-                  <TextBlock FontSize="15" FontWeight="Bold" Text="Launcher Data Folder" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Client files are stored under this launcher data folder per server." TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding SaveDirectoryPath}" />
-                <Button Grid.Column="2" Classes="settings-action-button" Command="{Binding OpenSaveDirectoryCommand}" Content="Open" />
-              </Grid>
-            </Border>
-
-            <Border Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
-              <StackPanel Margin="18" Spacing="4">
-                <TextBlock FontSize="15" FontWeight="Bold" Text="Launch Arguments" />
-                <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Session and locale launch arguments are generated automatically when Play is clicked." />
-                <TextBlock FontSize="11" Foreground="#6F6F6F" Text="Custom launch argument editing is not enabled yet." />
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <TabItem Header="Advanced">
+      <TabItem Header="Advanced" IsVisible="{Binding AdvancedSettingsEnabled}">
         <ScrollViewer Padding="24,22,24,18">
           <StackPanel Spacing="16">
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
@@ -423,7 +345,7 @@
               <Grid Margin="18" ColumnDefinitions="*,320,120" ColumnSpacing="10">
                 <StackPanel Grid.Column="0" Spacing="4">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Local Server Path" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Absolute path used when starting bundled local server scripts." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Folder containing the bundled server scripts." TextWrapping="Wrap" />
                 </StackPanel>
                 <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding LocalServerPath}" />
                 <Button Grid.Column="2" Classes="settings-action-button" Command="{Binding OpenLocalServerDirectoryCommand}" Content="Open" />
@@ -434,7 +356,7 @@
               <Grid Margin="18" ColumnDefinitions="*,230">
                 <StackPanel Grid.Column="0" Spacing="4">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Local Server Scripts" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Windows and Unix startup script names used by the launcher." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Startup scripts used on Windows and Unix." TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="6">
                   <TextBox Classes="settings-input" IsReadOnly="True" Text="{Binding LocalServerWindowsScript}" />
@@ -447,7 +369,7 @@
               <Border Grid.Column="0" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
                 <StackPanel Margin="18" Spacing="8">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Portable Node Folder" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Node.js portable runtime folder used by local server helpers." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Portable Node.js runtime used by AuthBridge." TextWrapping="Wrap" />
                   <TextBox Classes="settings-input" IsReadOnly="True" Text="{Binding NodePortableDirectory}" />
                   <Button Classes="settings-action-button" HorizontalAlignment="Right" MinWidth="120" Command="{Binding OpenNodePortableDirectoryCommand}" Content="Open Folder" />
                 </StackPanel>
@@ -456,7 +378,7 @@
               <Border Grid.Column="1" Background="{StaticResource SettingsCardBrush}" BorderBrush="#2D2D2D" BorderThickness="1" CornerRadius="4">
                 <StackPanel Margin="18" Spacing="8">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Portable .NET Folder" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Portable .NET runtime folder used when system runtime is missing." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Portable .NET runtime used by the local server." TextWrapping="Wrap" />
                   <TextBox Classes="settings-input" IsReadOnly="True" Text="{Binding DotnetPortableDirectory}" />
                   <Button Classes="settings-action-button" HorizontalAlignment="Right" MinWidth="120" Command="{Binding OpenDotnetPortableDirectoryCommand}" Content="Open Folder" />
                 </StackPanel>
@@ -490,7 +412,7 @@
                 <Grid Margin="18" ColumnDefinitions="*,150">
                   <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock FontSize="15" FontWeight="Bold" Text="Local Server Status" />
-                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Whether bundled local server startup scripts are present." TextWrapping="Wrap" />
+                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Shows whether the startup scripts are available." TextWrapping="Wrap" />
                   </StackPanel>
                   <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="#8DE760" Text="{Binding LocalServerAvailableText}" />
                 </Grid>
@@ -500,7 +422,7 @@
                 <Grid Margin="18" ColumnDefinitions="*,150">
                   <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock FontSize="15" FontWeight="Bold" Text="Runtime Version" />
-                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Current .NET runtime version used by the launcher process." TextWrapping="Wrap" />
+                    <TextBlock FontSize="11" Foreground="#8D8D8D" Text=".NET runtime used by the launcher." TextWrapping="Wrap" />
                   </StackPanel>
                   <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding RuntimeVersionText}" />
                 </Grid>
@@ -533,7 +455,7 @@
               <Grid Margin="18" ColumnDefinitions="*,420">
                 <StackPanel Grid.Column="0" Spacing="4">
                   <TextBlock FontSize="15" FontWeight="Bold" Text="Operating System" />
-                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Full OS version string reported to the launcher runtime." TextWrapping="Wrap" />
+                  <TextBlock FontSize="11" Foreground="#8D8D8D" Text="Operating system version reported by .NET." TextWrapping="Wrap" />
                 </StackPanel>
                 <TextBox Grid.Column="1" Classes="settings-input" IsReadOnly="True" Text="{Binding OperatingSystemText}" />
               </Grid>

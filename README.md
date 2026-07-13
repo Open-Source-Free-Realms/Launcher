@@ -1,21 +1,30 @@
-### Getting Started
+# OSFR Launcher
 
-#### Installation
-1.  Navigate to the **[Releases page](https://github.com/Open-Source-Free-Realms/Launcher/releases)**.
-2.  Download the latest `OSFRLauncher-win-Setup.exe`.
-    > **Note:** We recommend the setup version for the best experience, but portable builds are also available for convenience.
-3.  Run the installer and follow the on-screen instructions.
+## Installation
 
-#### How to Play
-1.  Launch the application.
-2.  Enter a server URL from a **Known** host.
-3.  Click **"Play"**.
-4.  Log in with your account details and enjoy the game!
+1. Open the [Releases page](https://github.com/Open-Source-Free-Realms/Launcher/releases).
+2. Download the latest `OSFRLauncher-win-Setup.exe`.
+3. Run the installer.
 
-### Building from Source
+Portable builds are available on the same page.
 
-To compile the launcher from source, you will first need to clone the repository. Then, navigate into the project's directory using the command line and run the `build.bat` script.
+## Playing
 
-### How to Contribute
+1. Start the launcher.
+2. Add a trusted server URL.
+3. Select the server and click **Play**.
+4. Sign in with your server account.
 
-If you have an idea for an improvement or have found a bug, feel free to fork the repository, make your changes, and submit a pull request.
+## Building
+
+Run the build script for the target platform from this directory. Windows x64 builds use:
+
+```bat
+build_win-x64.bat <version>
+```
+
+The script publishes the launcher and creates a Velopack release package.
+
+## Contributing
+
+Fork the repository, make the change, and open a pull request with a short description of the fix or feature.

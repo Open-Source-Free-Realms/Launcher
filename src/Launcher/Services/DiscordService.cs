@@ -15,27 +15,23 @@ public static class DiscordService
     private static CancellationTokenSource _cts = new();
     private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
-    // The Client ID for the "OSFR Launcher" Discord application.
     private const long ClientId = 1223728876199608410;
 
     public static void Start()
     {
         lock (_lock)
         {
-            // If the service was previously stopped, create a new CancellationTokenSource.
             if (_cts.IsCancellationRequested)
             {
                 _cts.Dispose();
                 _cts = new CancellationTokenSource();
             }
 
-            // Avoid re-initializing if it's already running.
             if (_discord != null)
                 return;
 
             try
             {
-                // Create a new Discord client instance.
                 _discord = new Discord.Discord(ClientId, (ulong)CreateFlags.NoRequireDiscord);
             }
             catch (Exception ex)
@@ -45,7 +41,6 @@ public static class DiscordService
                 return;
             }
 
-            // Start a long-running background task to handle Discord's event loop.
             Task.Factory.StartNew(UpdateAsync, _cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             _logger.Info("Discord Rich Presence service started.");
         }
@@ -74,7 +69,6 @@ public static class DiscordService
             {
                 lock (_lock)
                 {
-                    // If the client was disposed by Stop(), exit the loop.
                     if (_discord == null)
                         break;
 
@@ -100,7 +94,6 @@ public static class DiscordService
         {
             if (_discord == null)
             {
-                // Don't log an error here, as this can happen normally if Discord isn't running.
                 return;
             }
 
